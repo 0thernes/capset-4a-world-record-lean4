@@ -1,0 +1,19 @@
+schema_version: "1.0"
+project: "CapSet4aRecord"
+title: "Cap Set Constant 4a World Record (C_4 > 2.2297148816) in Zero-Mathlib Lean 4.35.0"
+author: "Alexander Stephen Donahue"
+orcid: "0009-0006-8168-9648"
+affiliation: "Independent Researcher, Spokane, Washington, USA"
+license: "Apache-2.0"
+toolchain: "leanprover/lean4:v4.35.0"
+mathlib: false
+palomar_challenge: "PalomarChallenge.lean"
+palomar_solution: "PalomarSolution.lean"
+axiom_audit: "VerifyAxioms.lean"
+audited_theorems: 30
+master_theorem: "CapSet4aRecord.master_capset_4a_world_record_certificate"
+master_axioms: ["propext"]
+record_1d_lean: "2.2297148816"
+record_2d_exact_oracle: "2.2297149008"
+previous_overall_record: "2.229710563 (Alex Gu, gu-4a-2026)"
+previous_lean_record: "2.22969266 (Wu v4, deletfsi)"

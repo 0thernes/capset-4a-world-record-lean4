@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "PalomarChallenge.target_flag_table",
+    "PalomarChallenge.target_pivot_code",
+    "PalomarChallenge.target_alphabets_7d",
+    "PalomarChallenge.target_walk_sync_and_bootstrap"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

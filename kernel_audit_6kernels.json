@@ -1,0 +1,102 @@
+{
+  "project": "05_CapSet_4a_WorldRecord_Lean4",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "module": "PalomarSolution",
+  "exported_decls": [
+    "PalomarChallenge.target_flag_table",
+    "PalomarChallenge.target_pivot_code",
+    "PalomarChallenge.target_alphabets_7d",
+    "PalomarChallenge.target_walk_sync_and_bootstrap",
+    "CapSet4aRecord.master_capset_4a_world_record_certificate",
+    "CapSet4aRecord.WalkSync.closed_walk_synchronization",
+    "CapSet4aRecord.WalkSync.perron_det_criterion",
+    "CapSet4aRecord.BootstrapCert.divDown_sound",
+    "CapSet4aRecord.BootstrapCert.divUp_sound",
+    "CapSet4aRecord.BootstrapCert.mulDown_sound",
+    "CapSet4aRecord.BootstrapCert.mulUp_sound",
+    "CapSet4aRecord.BootstrapCert.powUpFuel_sound",
+    "CapSet4aRecord.BootstrapCert.powDownFuel_sound",
+    "CapSet4aRecord.BootstrapCert.kronecker_slot_extract",
+    "CapSet4aRecord.BootstrapCert.kronecker_shifts_faithful"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "kernels_passed": 5,
+  "kernels_total": 6,
+  "all_ok": false,
+  "results": {
+    "1_lean_lake_build": {
+      "ok": true,
+      "rc": 0,
+      "sec": 0.2
+    },
+    "axiom_audit": {
+      "ok": true,
+      "count": 30,
+      "forbidden": [],
+      "sec": 1.03
+    },
+    "2_leanchecker": {
+      "ok": true,
+      "rc": 0,
+      "sec": 169.34
+    },
+    "3_leanchecker_paranoid": {
+      "ok": true,
+      "rc": 0,
+      "sec": 229.87
+    },
+    "leanexport": {
+      "ok": true,
+      "bytes": 6769848,
+      "sec": 1.32,
+      "decls": 15
+    },
+    "4_con_leche": {
+      "ok": true,
+      "rc": 0,
+      "sec": 248.06
+    },
+    "5_con_ron_verified": {
+      "ok": false,
+      "rc": 2,
+      "sec": 119.45,
+      "stderr": "con-ron: declined: arena: expr constructor at capacity\n [at theorem CapSet4aRecord.Alphabets7D.alphabets_7d_certified, fold position 658] (--verified) t=119.371s",
+      "per_target": {
+        "PalomarChallenge.target_flag_table": {
+          "ok": true,
+          "rc": 0,
+          "sec": 20.66,
+          "stderr": ""
+        },
+        "PalomarChallenge.target_pivot_code": {
+          "ok": true,
+          "rc": 0,
+          "sec": 3.3,
+          "stderr": ""
+        },
+        "PalomarChallenge.target_alphabets_7d": {
+          "ok": false,
+          "rc": 2,
+          "sec": 94.65,
+          "stderr": "con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul\ncon-ron: declined: arena: expr constructor at capacity\n [at theorem CapSet4aRecord.Alphabets7D.alpha"
+        },
+        "PalomarChallenge.target_walk_sync_and_bootstrap": {
+          "ok": true,
+          "rc": 0,
+          "sec": 4.74,
+          "stderr": "con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul"
+        }
+      },
+      "all_4_targets_ok": false
+    },
+    "6_nanoda_bin": {
+      "ok": true,
+      "rc": 0,
+      "sec": 153.46
+    }
+  }
+}

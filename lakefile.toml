@@ -1,0 +1,15 @@
+name = "CapSet4aRecord"
+version = "1.0.0"
+defaultTargets = ["CapSet4aRecord", "PalomarSolution"]
+
+[[lean_lib]]
+name = "CapSet4aRecord"
+
+[[lean_lib]]
+name = "PalomarChallenge"
+
+[[lean_lib]]
+name = "PalomarSolution"
+
+[[lean_lib]]
+name = "VerifyAxioms"

@@ -1,0 +1,51 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{Edel2004}
+Yves Edel, \emph{Extensions of generalized product caps}, Designs, Codes and
+  Cryptography \textbf{31} (2004), no.~1, 5--14.
+
+\bibitem{EG2017}
+Jordan~S. Ellenberg and Dion Gijswijt, \emph{On large subsets of
+  {$\mathbb{F}_q^n$} with no three-term arithmetic progression}, Annals of
+  Mathematics \textbf{185} (2017), no.~1, 339--343.
+
+\bibitem{Gu2026}
+Alex Gu, \emph{Improved lower bounds for the cap set constant
+  (\texttt{gu-4a-2026})}, 2026, Submitted to
+  \texttt{teorth/optimizationproblems} Constant \texttt{4a} ($C_4 >
+  2.229710563$).
+
+\bibitem{Lu2026}
+Y.~Lu, \emph{Recursive constructions for cap sets in {$\mathbb{F}_3^n$}}, 2026,
+  arXiv:2611.30110.
+
+\bibitem{FunSearch2024}
+Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej
+  Balog, M.~Pawan Kumar, Emilien Dupont, Francisco J.~R. Ruiz, Jordan~S.
+  Ellenberg, Pengming Wang, Omar Fawzi, Pushmeet Kohli, and Alhussein Fawzi,
+  \emph{Mathematical discoveries from program search with large language
+  models}, Nature \textbf{625} (2024), 468--475.
+
+\bibitem{TaoOpt}
+Terence Tao and contributors, \emph{Optimization problems leaderboard
+  (\texttt{teorth/optimizationproblems}), constant \texttt{4a}},
+  \url{https://github.com/teorth/optimizationproblems}, 2026.
+
+\bibitem{Tyrrell2023}
+Fred Tyrrell, \emph{New lower bounds for cap sets}, Discrete Analysis (2023),
+  Paper No. 20, 18 pp.
+
+\bibitem{Wu2026}
+Z.~(\texttt{deletfsi}) Wu, \emph{Formalized {Lean 4} lower bounds for the cap
+  set constant ({v1--v4})}, 2026, Submitted to
+  \texttt{teorth/optimizationproblems} Constant \texttt{4a} ($C_4 >
+  2.22969266$).
+
+\end{thebibliography}

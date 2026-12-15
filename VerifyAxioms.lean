@@ -1,0 +1,33 @@
+import CapSet4aRecord
+import PalomarSolution
+
+#print axioms CapSet4aRecord.FlagTable.flag_table_basic_and_mass
+#print axioms CapSet4aRecord.FlagTable.flag_table_triangles_and_bidir
+#print axioms CapSet4aRecord.FlagTable.flag_table_eta_identity
+#print axioms CapSet4aRecord.FlagTable.flag_table_beats_wu_v4
+#print axioms CapSet4aRecord.PivotCode.pivot_code_valid_and_area
+#print axioms CapSet4aRecord.PivotCode.pivot_code_B_bound_ge_120
+#print axioms CapSet4aRecord.PivotCode.pivot_code_beats_wu_v3
+#print axioms CapSet4aRecord.Alphabets7D.alphabets_7d_certified
+#print axioms CapSet4aRecord.WalkSync.atoms27_sync_and_scores_verified
+#print axioms CapSet4aRecord.WalkSync.closed_walk_synchronization
+#print axioms CapSet4aRecord.WalkSync.perron_det_criterion
+#print axioms CapSet4aRecord.BootstrapCert.divDown_sound
+#print axioms CapSet4aRecord.BootstrapCert.divUp_sound
+#print axioms CapSet4aRecord.BootstrapCert.mulDown_sound
+#print axioms CapSet4aRecord.BootstrapCert.mulUp_sound
+#print axioms CapSet4aRecord.BootstrapCert.powUpFuel_sound
+#print axioms CapSet4aRecord.BootstrapCert.powDownFuel_sound
+#print axioms CapSet4aRecord.BootstrapCert.kronecker_slot_extract
+#print axioms CapSet4aRecord.BootstrapCert.kronecker_shifts_faithful
+#print axioms CapSet4aRecord.BootstrapCert.bootstrap_chain_links
+#print axioms CapSet4aRecord.BootstrapCert.bootstrap_round0_verified
+#print axioms CapSet4aRecord.BootstrapCert.bootstrap_round1_verified
+#print axioms CapSet4aRecord.BootstrapCert.bootstrap_round2_verified
+#print axioms CapSet4aRecord.BootstrapCert.bootstrap_round3_verified
+#print axioms CapSet4aRecord.BootstrapCert.beats_gu_and_wu_v4
+#print axioms CapSet4aRecord.master_capset_4a_world_record_certificate
+#print axioms PalomarChallenge.target_flag_table
+#print axioms PalomarChallenge.target_pivot_code
+#print axioms PalomarChallenge.target_alphabets_7d
+#print axioms PalomarChallenge.target_walk_sync_and_bootstrap
