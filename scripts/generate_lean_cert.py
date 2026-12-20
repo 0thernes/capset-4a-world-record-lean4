@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""
-Generate the complete zero-Mathlib, zero-native_decide, choice-free Lean 4.35.0
-formalization of the new #1 world-record ternary cap-set lower bound:
-  C_4 > 2.2297148816 (1D union bound, 6-kernel Lean 4.35.0 certified)
-  [+ exact 2D score DP refinement C_4 > 2.2297149008 verified in exact-integer Python/Rust]
+"""Historical source generator. Use an isolated copy with matching external inputs.
+
+This program writes Lean sources. For verification use the tracked files directly.
 
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648)
 SPDX-License-Identifier: Apache-2.0
@@ -12,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,10 +18,14 @@ ENG = ROOT / "engine"
 LIB = ROOT / "CapSet4aRecord"
 LIB.mkdir(parents=True, exist_ok=True)
 
-sys.path.insert(0, r"L:\Erdos 142\01_Canonical_Repos\external-references\wu-4a-2026\versions\v4")
+if "WU_V4_DIR" not in os.environ or not (Path(os.environ["WU_V4_DIR"]) / "search_flags.py").is_file():
+    raise SystemExit("Set WU_V4_DIR to the external directory containing search_flags.py")
+sys.path.insert(0, os.environ["WU_V4_DIR"])
 import search_flags as sf
 
-sys.path.insert(0, r"L:\Erdos 142\01_Canonical_Repos\external-references\gu-4a-2026\cap-set-constant")
+if "GU_CAPSET_DIR" not in os.environ or not (Path(os.environ["GU_CAPSET_DIR"]) / "verify.py").is_file():
+    raise SystemExit("Set GU_CAPSET_DIR to the external directory containing verify.py")
+sys.path.insert(0, os.environ["GU_CAPSET_DIR"])
 import verify as gu
 
 
@@ -566,7 +569,7 @@ def checkGroup29 (pts : Array Nat) : Bool := Id.run do
 def checkAlphabets7D : Bool := Id.run do
   let tMask := buildT
   let tPts := buildSetList tMask
-  -- Build U = F_3^7 \ (-T - T)
+  -- Build U as the complement of -T - T in F_3^7
   let mut uMask := Array.replicate 2187 true
   for i in [0:tPts.size] do
     let x := tPts[i]!
@@ -1342,9 +1345,9 @@ import CapSet4aRecord.WalkSync
 import CapSet4aRecord.BootstrapCert
 
 /-!
-# CapSet4aRecord — Master Aggregator for the World-Record `4a` Cap-Set Certificate (`C_4 > 2.2297148816`)
+# CapSet4aRecord — Finite checks for the `4a` cap-set construction (`C_4 > 2.2297148816`)
 
-Zero-Mathlib, choice-free (`[propext, Quot.sound]`), 6-kernel-verified Lean 4.35.0
+Lean 4.35.0 finite
 certification of all finite combinatorial structures, synchronization theorems, outward-rounded
 arithmetic soundness lemmas, and exact bootstrap rounds from `z_0 = 2` to `C_4 > 2.2297148816`.
 

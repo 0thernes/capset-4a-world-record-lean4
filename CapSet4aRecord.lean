@@ -5,11 +5,11 @@ import CapSet4aRecord.WalkSync
 import CapSet4aRecord.BootstrapCert
 
 /-!
-# CapSet4aRecord — Master Aggregator for the World-Record `4a` Cap-Set Certificate (`C_4 > 2.2297148816`)
+# CapSet4aRecord — Finite checks for the `4a` cap-set construction (`C_4 > 2.2297148816`)
 
-Zero-Mathlib, choice-free (`[propext, Quot.sound]`), 6-kernel-verified Lean 4.35.0
-certification of all finite combinatorial structures, synchronization theorems, outward-rounded
-arithmetic soundness lemmas, and exact bootstrap rounds from `z_0 = 2` to `C_4 > 2.2297148816`.
+The master theorem checks finite predicates and uses only `propext`.
+Three auxiliary lemmas depend on `Classical.choice`. The asymptotic
+transfer argument is outside this declaration.
 
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648)
 SPDX-License-Identifier: Apache-2.0

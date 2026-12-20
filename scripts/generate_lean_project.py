@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
-"""
-Generate the 100% pure-structural, zero-Mathlib, zero-native_decide, choice-free
-Lean 4.35.0 formalization of the new #1 world-record cap-set constant (4a):
-  C_4 > 2.2297148816 (1D union bound, 6-kernel Lean 4.35.0 certified)
-  [+ exact 2D score DP C_4 > 2.2297149008 verified in exact-integer Python/Rust]
+"""Historical source generator. Use an isolated copy with matching external inputs.
 
-All kernel-reduced checkers use strictly structural recursion on `List`, `Nat`,
-and balanced binary trees (`BTree`) — zero `Id.run`, zero `for`/`while`, zero
-`Array.set!`, zero `termination_by` — guaranteeing sub-second reduction in `lean`,
-`leanchecker-paranoid`, `lean4lean`, `con-leche`, `con-ron`, and `nanoda_bin`.
+This program writes Lean sources. For verification use the tracked files directly.
 
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648)
 SPDX-License-Identifier: Apache-2.0
@@ -17,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,10 +19,14 @@ ENG = ROOT / "engine"
 LIB = ROOT / "CapSet4aRecord"
 LIB.mkdir(parents=True, exist_ok=True)
 
-sys.path.insert(0, r"L:\Erdos 142\01_Canonical_Repos\external-references\wu-4a-2026\versions\v4")
+if "WU_V4_DIR" not in os.environ or not (Path(os.environ["WU_V4_DIR"]) / "search_flags.py").is_file():
+    raise SystemExit("Set WU_V4_DIR to the external directory containing search_flags.py")
+sys.path.insert(0, os.environ["WU_V4_DIR"])
 import search_flags as sf
 
-sys.path.insert(0, r"L:\Erdos 142\01_Canonical_Repos\external-references\gu-4a-2026\cap-set-constant")
+if "GU_CAPSET_DIR" not in os.environ or not (Path(os.environ["GU_CAPSET_DIR"]) / "verify.py").is_file():
+    raise SystemExit("Set GU_CAPSET_DIR to the external directory containing verify.py")
+sys.path.insert(0, os.environ["GU_CAPSET_DIR"])
 import verify as gu
 
 
@@ -1615,9 +1613,9 @@ import CapSet4aRecord.WalkSync
 import CapSet4aRecord.BootstrapCert
 
 /-!
-# CapSet4aRecord — Master Aggregator for the World-Record `4a` Cap-Set Certificate (`C_4 > 2.2297148816`)
+# CapSet4aRecord — Finite checks for the `4a` cap-set construction (`C_4 > 2.2297148816`)
 
-Zero-Mathlib, choice-free (`[propext, Quot.sound]`), 6-kernel-verified Lean 4.35.0
+Lean 4.35.0 finite
 certification of all finite combinatorial structures, synchronization theorems, outward-rounded
 arithmetic soundness lemmas, and exact bootstrap rounds from `z_0 = 2` to `C_4 > 2.2297148816`.
 
