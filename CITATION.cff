@@ -1,14 +1,12 @@
 cff-version: 1.2.0
 message: "If you cite this Lean 4 cap-set constant 4a formalization, please use the metadata below."
-title: "A Lower Bound for the Cap Set Constant (C_4 > 2.2297148816) in Lean 4.35.0"
+title: "Finite tests for a ternary cap-set recursion and a uniform pivot-tail bound"
 type: software
 authors:
   - family-names: Donahue
     given-names: Alexander Stephen
     orcid: "https://orcid.org/0009-0006-8168-9648"
     affiliation: "Independent Researcher, Spokane, Washington, USA"
-date-released: "2026-12-14"
-version: "1.0.0"
 license: Apache-2.0
 repository-code: "https://github.com/0thernes/capset-4a-world-record-lean4"
 keywords:

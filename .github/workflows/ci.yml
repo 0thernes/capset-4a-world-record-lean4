@@ -1,4 +1,4 @@
-name: Verify Lean 4.35.0 & Axioms
+name: Check finite certificates and theorem dependencies
 
 on:
   push:
@@ -11,20 +11,28 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install elan and Lean 4.35.0
+      - name: Verify package and run independent checks
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Build CapSet4aRecord, PalomarSolution, VerifyAxioms & Audit Axioms
+          sha256sum -c CHECKSUMS.sha256
+          python3 -I -B scripts/verify_oracle.py
+          python3 -I -B scripts/tamper_test.py
+          if python3 -I -O scripts/verify_oracle.py; then
+            echo 'Optimized Python must fail closed'
+            exit 1
+          fi
+      - name: Install the repository toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Check the proofs and compare all axiom reports
         run: |
           lake build CapSet4aRecord PalomarSolution VerifyAxioms
           python3 -B scripts/test_dependencies.py
           python3 -B scripts/check_dependencies.py
-
-      - name: Verify SHA-256 manifest
-        run: sha256sum -c CHECKSUMS.sha256

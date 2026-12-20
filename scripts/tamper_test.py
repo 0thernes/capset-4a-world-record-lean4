@@ -2,6 +2,7 @@
 r"""
 Adversarial Negative Tamper Test Suite for Pillar 5 (CapSet4aRecord).
 Verifies that EVERY typed mutation across all 5 certificate components is cleanly REJECTED:
+  T8-T13: corrupt each of the four score vectors and two head vectors in turn.
   T1: Mutated FlagTable edge (breaks valid extension / mass)
   T2: Distance-2 PivotCode codeword mutation (breaks Hamming distance >= 4)
   T3: Corrupted 7D Alphabet U (breaks F_3^7 \ (-T - T))
@@ -71,6 +72,12 @@ def main():
 
     # T7: Inflate 2D target from 22297149008 to 22297149009 (+1e-10)
     results.append(expect_fail("T7_Bootstrap_Inflated2DTarget_22297149009", lambda: vo.verify_bootstrap_and_2d(copy.deepcopy(rounds), target_2d=22297149009)))
+
+    vo.verify_walk_sync()
+    for index, key in enumerate(("ff", "gf", "fr", "gr", "h0", "h1"), start=8):
+        bad = (-1,) * 6 if key.startswith("h") else (1,) * 6
+        results.append(expect_fail(f"T{index}_Walk_{key}",
+                                   lambda: vo.verify_walk_sync(**{key: bad})))
 
     passed = sum(results)
     print(f"=== TAMPER SUITE RESULT: {passed}/{len(results)} TAMPERS REJECTED ===")

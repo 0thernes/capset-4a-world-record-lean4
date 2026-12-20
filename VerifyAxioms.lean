@@ -1,5 +1,6 @@
 import CapSet4aRecord
 import PalomarSolution
+import CapSet4aRecord.Tail
 
 #print axioms CapSet4aRecord.FlagTable.flag_table_basic_and_mass
 #print axioms CapSet4aRecord.FlagTable.flag_table_triangles_and_bidir
@@ -31,3 +32,7 @@ import PalomarSolution
 #print axioms PalomarChallenge.target_pivot_code
 #print axioms PalomarChallenge.target_alphabets_7d
 #print axioms PalomarChallenge.target_walk_sync_and_bootstrap
+#print axioms CapSet4aRecord.PivotCode.low_step
+#print axioms CapSet4aRecord.PivotCode.base_matches_table
+#print axioms CapSet4aRecord.PivotCode.kept_step
+#print axioms CapSet4aRecord.PivotCode.pivot_tail_uniform

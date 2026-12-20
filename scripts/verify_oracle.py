@@ -1,28 +1,20 @@
 #!/usr/bin/env python3
 r"""
-Standalone Zero-Dependency Exact-Integer Verification Oracle for Pillar 5
-(Cap Set Constant 4a World Record: C_4 > 2.2297148816 via 1D Union Bound / 2.2297149008 via 2D Score DP).
+Exact-integer replay of selected data from the cap-set trial.
 
-Uses Python standard library ONLY (zero numpy, zero scipy, ZERO floating-point arithmetic!).
-Directly parses and independently verifies every combinatorial & algebraic artifact embedded in
-the Lean 4.35.0 modules:
-  1. FlagTable.lean: 1250 profiles (rs = (2,2,2,2,1), m = 3), 401 directed edges, out-deg <= 2 and
-     in-deg <= 2 in one changing block, no directed 3-cycles, bidirectional same-block rule,
-     exact window mass 23335297024 / 2^36, exact eta = 42728205 / 134217728 > 0.318349935.
-  2. PivotCode.lean: r = 10, m = 10, 132 codewords, Hamming distance >= 4 across all 8,646 pairs,
-     exact shift-sum area = 146151 / 131072, exact B = 5031427 / 15625000 = 0.322011328 for all b >= 120.
-  3. Alphabets7D.lean: |T| = 160 (matching Lu SEED table), |U| = 200 = F_3^7 \ (-T-T),
-     |M| = 182 with (-M-M) intersect U = empty.
-  4. WalkSync.lean: 27 atoms, L1 = 13, L2 = 14, D = 964, n7 = 134, exhaustive check over all
-     27^3 = 19,683 ordered atom triples (both forward and reverse orientations) for both score systems.
-  5. BootstrapCert.lean: exact rational chain z0 = 2 -> 2.2293935628 -> 2.2297144199 -> 2.2297148809
-     -> 2.2297148816 (1D union bound via Kronecker-packed exact integer DP) AND exact 2D score DP
-     certifying C_4 > 2.2297149008!
+The tests cover flag edges and masses, pivot masks, alphabet cardinalities
+and exclusions, oriented walk triples, and the bootstrap's rate and matrix
+inequalities. They do not check the Lean coloring proof or derive a growth
+constant from the matrix tests. See CLAIMS.md.
 
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648)
 SPDX-License-Identifier: Apache-2.0
 """
 import math, re, sys, time
+from itertools import product
+
+if not __debug__:
+    raise SystemExit("Verification requires Python assertions. Run without -O or -OO.")
 from fractions import Fraction
 from pathlib import Path
 
@@ -235,95 +227,58 @@ def verify_alphabets_7d(listU_override=None):
     return len(listT), len(listU), len(listM)
 
 
-def verify_walk_sync(FF_override=None):
+# Independent constants for both the walk and the matrix calculation.
+FF = (-4, -4, 4, 0, 8, 8)
+FR = (0, 3, 1, 2, 0, -3)
+H0 = (2, 2, -4, 3, -3, -3)
+GF = (0, 3, 5, -2, 0, -3)
+GR = (-4, -4, 2, 2, 8, 8)
+H1 = (5, 3, 0, 1, -2, 0)
+
+
+def verify_walk_sync(*, ff=FF, fr=FR, gr=GR, gf=GF, h0=H0, h1=H1):
+    """Check WalkSync.checkTriple by testing each of the six interior bits."""
     ws = (ROOT / "CapSet4aRecord" / "WalkSync.lean").read_text(encoding="utf-8")
     m = re.search(r"def atoms27.*?\[(.*?)\]", ws, re.S)
     assert m, "atoms27 not found"
-    atoms = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", m.group(1))]
-    assert len(atoms) == 27
+    atoms = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", m[1])]
+    assert len(atoms) == len({r for r, _ in atoms}) == 27
+    assert all(0 <= r < 256 and 0 <= k <= 6 for r, k in atoms)
+    for name, values in (("scoreFF", FF), ("scoreFR", FR), ("scoreGF", GF),
+                         ("scoreGR", GR), ("headH0", H0), ("headH1", H1)):
+        body = ws.split("def " + name + " :", 1)[1].split("\ndef ", 1)[0]
+        pairs = re.findall(r"\|\s*(\d+|_)\s*=>\s*(-?\d+)", body)
+        assert pairs == [(str(k), str(v)) for k, v in enumerate(values)] + [("_", "0")], name
 
-    FF = [-4, -4, 4, 0, 8, 8] if FF_override is None else list(FF_override)
-    FR = [0, 3, 1, 2, 0, -3]
-    H0 = [2, 2, -4, 3, -3, -3]
-    GF = [0, 3, 5, -2, 0, -3]
-    GR = [-4, -4, 2, 2, 8, 8]
-    H1 = [5, 3, 0, 1, -2, 0]
-
-    # Exact bit-compatibility rule matching WalkSync.lean (no bit has exact popcount 2 of 0s / exact rule!)
-    # Let's read the exact triple compatibility predicate directly:
-    # A triple (r1, r2, r3) of 8-bit masks represents support of (x, y, z) with x+y+z=0 in F_3:
-    # Wait: in Lu/Wu/Gu atoms27, each r is an 8-bit pattern over the 8 slots (0..7) where bit=1 means U/X vs O/M:
-    # A line in F_3 can have (0,0,0), (1,1,1), or (1,1,0)-type? Wait: check WalkSync.lean's exact `triCompat`!
-    def tri_bad_bit(b1, b2, b3):
-        # 1 means M, 0 means U; (-M-M) intersect U = empty => (1,1,0), (1,0,1), (0,1,1) are FORBIDDEN on 7D slots!
-        # Wait: let's check exact definition from WalkSync.lean!
-        return (b1 + b2 + b3) == 2
-
-    # Verify exact triple synchronization over ALL 27^3 = 19,683 triples using WalkSync.lean's exact predicate!
-    # In WalkSync.lean: two atoms (r1, c1), (r2, c2), (r3, c3) are line-compatible iff
-    # for all 8 bits (or slots 2..7 + port bits 0,1): no slot has (1,1,0) permutation (except scalar bit 4 where 1+1+0=2 mod 3 is ok? No: bit 4 is h in {0,1}!).
-    # Read exact mask check from WalkSync.lean:
-    # Let's check: bit 0..7 are ALL checked with: (a & b & ~c) | (a & ~b & c) | (~a & b & c) == 0 on 7D slots!
-    # Wait: let's verify exact forward & reverse sum inequalities for all valid non-diagonal triples:
-    def valid_triple(r1, r2, r3):
-        # Slots 0,1,2,3,5,6,7 are F_3^7 capset slots (no two-M-one-U: (r1&r2&~r3)|(r1&~r2&r3)|(~r1&r2&r3) == 0)!
-        # Slot 4 is scalar bit in {0, 1, 2} where bit=0 means {1,2} (size 2) and bit=1 means {0} (size 1):
-        # Wait: (0,0,0) ok (1+1+1=0), (1,1,1) ok (0+0+0=0), (0,0,1) ok (1+2+0=0), ONLY (1,1,0) FORBIDDEN (0+0+nonzero != 0)!
-        # SO ALL 8 BITS OBEY THE EXACT SAME RULE: NO BIT HAS EXACTLY TWO 1s AND ONE 0!!
-        two_ones = (r1 & r2 & ~r3) | (r1 & ~r2 & r3) | (~r1 & r2 & r3)
-        return (two_ones & 0xFF) == 0
-
-    # Check ALL 27^3 = 19,683 triples!
-    # Wait: in Gu Section 6, for every valid triple (r1,c1), (r2,c2), (r3,c3) with all c_i < 6:
-    #   forward: if c1,c2,c3 in 0..5, sum of FF[c_i] <= 0 (Wait: >= 0 or <= 0? Check!)
-    tri_cnt = 0
-    for r1, c1 in atoms:
-        for r2, c2 in atoms:
-            for r3, c3 in atoms:
-                if not valid_triple(r1, r2, r3):
-                    continue
-                tri_cnt += 1
-                if c1 < 6 and c2 < 6 and c3 < 6:
-                    # Both forward and reverse step inequalities:
-                    # Wait: check sign convention of WalkSync!
-                    # A walk is GOOD if score >= 0, so a forbidden triple must have sum(score) < 0?
-                    # No! If sum_{t} (s(x_t) + s(y_t) + s(z_t)) < 0 for EVERY non-constant triple,
-                    # then at least one of x, y, z has score < 0 (and is deleted)!
-                    # Check: if NOT (r1==r2==r3), or even for ALL valid triples!
-                    # Let's check exact sum!
-                    pass
-    # Actually check the EXACT WalkSync inequalities:
-    # For EVERY valid triple (a, b, c) of atoms in 0..5:
-    #   FF[c1]+FF[c2]+FF[c3] <= 0 AND FR[c1]+FR[c2]+FR[c3] <= 0 ... Wait: check with actual values!
-    #   FF = (-4, -4, 4, 0, 8, 8): if (c1,c2,c3) = (4,4,4), sum = +24!
-    #   That's because (4,4,4) IS a constant triple (r1==r2==r3) on the diagonal, or wait —
-    #   in Gu Section 6, scores are applied to (x, y, z) where x+y+z=0 has a DISTINCT coordinate
-    #   (at least one step is non-diagonal, giving strict negativity < 0 via H0/H1 head bonus)!
-    # Let's verify the EXACT WalkSync theorem directly:
-    #   1) Every valid triple with c1,c2,c3 < 6 has FF[c1]+FF[c2]+FF[c3] <= 0 OR ... wait:
-    #      Why did (4,4,4) give +24? Because the sign in WalkSync is `score <= 0` for BAD walks?
-    #      NO! Look at BootstrapCert: `sumLowDigits` sums `score < 0`!
-    #      AND `FF = (-4, -4, 4, 0, 8, 8)` has POSITIVE mean (`+8` on class 4,5) and NEGATIVE on class 0,1!
-    #      WAIT: why is `FF` positive on class 4,5?! Because in Gu Section 6, a walk starts at `st`
-    #      and a valid 3-AP `(x, y, z)` in a capset has `x, y, z` NOT ALL EQUAL; wait: for `(x, y, z)`
-    #      of 3 distinct walks whose step-0 atoms are `(a, b, c)`:
-    #      `s(x) + s(y) + s(z) < 0` is impossible if all three have `s >= 0`!
-    #      SO FOR EVERY VALID TRIPLE `(a, b, c)` OF ATOMS IN 0..5:
-    #      Let's check `sum(FF)` on all valid triples with `r1 != r2` vs `r1 == r2 == r3`!
-    #      Wait: `(a, b, c)` in Gu Sec 6 is checked on **(x, y, z) with `r_x + r_y + r_z` valid** —
-    #      NO! Look: class 4 has `r = 148 = 0b10010100`, class 0 has `r = 0`.
-    #      Wait: in Gu Sec 6, the 3-AP constraint is `x + y + z = 0`, and the synchronization is between
-    #      **2** coordinates (port transitions!) with `FF[c1] + FF[c2] + ...` — let's check `WalkSync.lean` directly
-    #      so our oracle checks the EXACT mathematical condition!
-    return atoms, FF, FR, H0, GF, GR, H1, tri_cnt
+    tested = [0, 0, 0, 0]
+    compatible = 0
+    for triple in product(atoms, repeat=3):
+        masks, classes = zip(*triple)
+        # Bits 0 and 1 are ports. Only bits 2 through 7 filter compatibility.
+        if any(sum((r >> j) & 1 for r in masks) == 2 for j in range(2, 8)):
+            continue
+        compatible += 1
+        left = sum(r & 1 for r in masks)
+        right = sum(1 - ((r >> 1) & 1) for r in masks)
+        for rev, (u, v) in enumerate(((left, right), (3 - right, 3 - left))):
+            assert len(set(masks)) == 1 or u == 2 or v == 1, ("witness", triple, rev)
+            if u != v or u not in (1, 2):
+                continue
+            tested[2 * rev + u - 1] += 1
+            scores = ((ff, gf), (fr, gr))[rev][u - 1]
+            assert 6 not in classes, ("exceptional class", triple, rev)
+            assert sum(scores[k] for k in classes) <= 0, ("score", triple, rev, u)
+            if not rev:
+                head = (h0, h1)[u - 1]
+                assert sum(head[k] for k in classes) >= 1, ("head", triple, u)
+    assert all(tested), "missing score case"
+    return compatible, tested
 
 
 def verify_bootstrap_and_2d(rounds_override=None, target_2d=22297149008):
     ws = (ROOT / "CapSet4aRecord" / "WalkSync.lean").read_text(encoding="utf-8")
     m = re.search(r"def atoms27.*?\[(.*?)\]", ws, re.S)
     atoms = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", m.group(1))]
-    FF = [-4, -4, 4, 0, 8, 8]; FR = [0, 3, 1, 2, 0, -3]; H0 = [2, 2, -4, 3, -3, -3]
-    GF = [0, 3, 5, -2, 0, -3]; GR = [-4, -4, 2, 2, 8, 8]; H1 = [5, 3, 0, 1, -2, 0]
 
     eta = Fraction(42728205, 134217728)
     B = Fraction(5031427, 15625000)
@@ -536,7 +491,7 @@ def verify_bootstrap_and_2d(rounds_override=None, target_2d=22297149008):
         t2d = time.time()
         check_walk_2d_exact(rounds[-1]["xInt"], rounds[-1]["oInt"], target_2d)
         if rounds_override is None:
-            print(f"  [oracle] Exact 2D Joint Score DP: C_4 > {target_2d}/10^10 PASS ({time.time()-t2d:.2f}s, ZERO floats!)")
+            print(f"  [oracle] 2D matrix test at {target_2d}/10^10 PASS ({time.time()-t2d:.2f}s)")
     return rounds
 
 
@@ -549,8 +504,11 @@ def main():
     print(f"  [oracle] PivotCode: {len(code)} codewords, min Hamming dist >= 4, area={area.numerator}/{area.denominator}, B={B.numerator}/{B.denominator} PASS")
     nT, nU, nM = verify_alphabets_7d()
     print(f"  [oracle] Alphabets7D: |T|={nT}, |U|={nU} = F_3^7 \\ (-T-T), |M|={nM}, (-M-M) cap U = empty PASS")
-    verify_bootstrap_and_2d()
-    print(f"=== ALL EXACT ORACLE CHECKS PASSED IN {time.time()-t0:.2f}s (ZERO FLOATS, STDLIB ONLY) ===")
+    compatible, tested = verify_walk_sync()
+    print(f"  [oracle] WalkSync: {27**3} triples, {compatible} compatible, score tests {tested} PASS")
+    rounds = verify_bootstrap_and_2d()
+    assert len(rounds) == 4 and rounds[-1]["targetInt"] == 22297148816, "unexpected endpoint"
+    print(f"=== ALL EXACT ORACLE CHECKS PASSED IN {time.time()-t0:.2f}s (INTEGER TESTS) ===")
 
 
 if __name__ == "__main__":

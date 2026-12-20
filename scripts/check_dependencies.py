@@ -40,6 +40,10 @@ EXPECTED = {
     "PalomarChallenge.target_pivot_code": ('propext',),
     "PalomarChallenge.target_alphabets_7d": ('propext',),
     "PalomarChallenge.target_walk_sync_and_bootstrap": ('propext',),
+    "CapSet4aRecord.PivotCode.low_step": ('Classical.choice', 'Quot.sound', 'propext'),
+    "CapSet4aRecord.PivotCode.base_matches_table": (),
+    "CapSet4aRecord.PivotCode.kept_step": ('Classical.choice', 'Quot.sound', 'propext'),
+    "CapSet4aRecord.PivotCode.pivot_tail_uniform": ('Classical.choice', 'Quot.sound', 'propext'),
 }
 TARGETS = (
     "PalomarChallenge.target_flag_table",
@@ -91,6 +95,7 @@ def main():
     print(run.stdout, end="")
     run.check_returncode()
     verify(run.stdout)
+    verify((ROOT / "AXIOMS.txt").read_text(encoding="utf-8"))
     print(f"Verified {len(EXPECTED)} exact dependency reports including {len(TARGETS)} comparator targets.")
 
 

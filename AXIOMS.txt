@@ -1,0 +1,34 @@
+'CapSet4aRecord.FlagTable.flag_table_basic_and_mass' does not depend on any axioms
+'CapSet4aRecord.FlagTable.flag_table_triangles_and_bidir' does not depend on any axioms
+'CapSet4aRecord.FlagTable.flag_table_eta_identity' does not depend on any axioms
+'CapSet4aRecord.FlagTable.flag_table_beats_wu_v4' does not depend on any axioms
+'CapSet4aRecord.PivotCode.pivot_code_valid_and_area' depends on axioms: [propext]
+'CapSet4aRecord.PivotCode.pivot_code_B_bound_ge_120' does not depend on any axioms
+'CapSet4aRecord.PivotCode.pivot_code_beats_wu_v3' does not depend on any axioms
+'CapSet4aRecord.Alphabets7D.alphabets_7d_certified' depends on axioms: [propext]
+'CapSet4aRecord.WalkSync.atoms27_sync_and_scores_verified' depends on axioms: [propext]
+'CapSet4aRecord.WalkSync.closed_walk_synchronization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapSet4aRecord.WalkSync.perron_det_criterion' depends on axioms: [propext, Quot.sound]
+'CapSet4aRecord.BootstrapCert.divDown_sound' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.divUp_sound' depends on axioms: [propext, Quot.sound]
+'CapSet4aRecord.BootstrapCert.mulDown_sound' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.mulUp_sound' depends on axioms: [propext, Quot.sound]
+'CapSet4aRecord.BootstrapCert.powUpFuel_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapSet4aRecord.BootstrapCert.powDownFuel_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapSet4aRecord.BootstrapCert.kronecker_slot_extract' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.kronecker_shifts_faithful' does not depend on any axioms
+'CapSet4aRecord.BootstrapCert.bootstrap_chain_links' does not depend on any axioms
+'CapSet4aRecord.BootstrapCert.bootstrap_round0_verified' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.bootstrap_round1_verified' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.bootstrap_round2_verified' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.bootstrap_round3_verified' depends on axioms: [propext]
+'CapSet4aRecord.BootstrapCert.beats_gu_and_wu_v4' does not depend on any axioms
+'CapSet4aRecord.master_capset_4a_world_record_certificate' depends on axioms: [propext]
+'PalomarChallenge.target_flag_table' does not depend on any axioms
+'PalomarChallenge.target_pivot_code' depends on axioms: [propext]
+'PalomarChallenge.target_alphabets_7d' depends on axioms: [propext]
+'PalomarChallenge.target_walk_sync_and_bootstrap' depends on axioms: [propext]
+'CapSet4aRecord.PivotCode.low_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapSet4aRecord.PivotCode.base_matches_table' does not depend on any axioms
+'CapSet4aRecord.PivotCode.kept_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapSet4aRecord.PivotCode.pivot_tail_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]

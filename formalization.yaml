@@ -1,6 +1,6 @@
 schema_version: "1.0"
 project: "CapSet4aRecord"
-title: "Finite certificates for a recursive cap-set construction (4a)"
+title: "Finite tests for a ternary cap-set recursion and a uniform pivot-tail bound"
 author: "Alexander Stephen Donahue"
 orcid: "0009-0006-8168-9648"
 affiliation: "Independent Researcher, Spokane, Washington, USA"
@@ -10,11 +10,11 @@ mathlib: false
 palomar_challenge: "PalomarChallenge.lean"
 palomar_solution: "PalomarSolution.lean"
 axiom_audit: "VerifyAxioms.lean"
-audited_theorems: 30
+audited_theorems: 34
 master_theorem: "CapSet4aRecord.master_capset_4a_world_record_certificate"
 master_axioms: ["propext"]
-record_1d_lean: "2.2297148816"
-record_2d_exact_oracle: "2.2297149008"
-previous_overall_record: "2.229710563 (Alex Gu, gu-4a-2026)"
-previous_lean_record: "2.22969266 (Wu v4, deletfsi)"
+trial_1d_lean: "2.2297148816"
+trial_2d_python: "2.2297149008"
+uniform_tail: "CapSet4aRecord.PivotCode.pivot_tail_uniform"
+asymptotic_bridge_formalized: false
 verification_scope: "Finite data and bootstrap checks. The asymptotic transfer is external."

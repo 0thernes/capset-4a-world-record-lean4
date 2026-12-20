@@ -6,67 +6,32 @@
 \newcommand{\ub}{\_\allowbreak}
 \emergencystretch=1.5em
 
-\title[Finite certificates for the cap-set construction]{Finite Certificates for a Recursive Cap-Set Construction via a Nine-Row Flag Table, a Distance-Four Pivot Code and Kronecker Packing}
+\title[Finite tests for ternary cap sets]{Finite tests for a ternary cap-set recursion\\and a uniform pivot-tail bound}
 \author{Alexander Stephen Donahue}
 \address{Independent Researcher, Spokane, Washington, USA}
-
-\thanks{ORCID \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Code and machine-checked certificates are distributed under Apache-2.0. Large language models assisted with search code, Lean scaffolding, verification tools and manuscript editing. Section~\ref{sec:verify} specifies which claims were checked.}
-\date{December 14, 2026. Verification revision of December 20, 2026}
-\subjclass[2020]{Primary 11B25, 05B40; Secondary 03B35, 68V20, 94B65}
-\keywords{Cap set problem, Erd\H{o}s Problem \#142, constant 4a, subspace flag tables, constant-weight codes, Lean 4 formal verification, Kronecker substitution}
-
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{remark}[theorem]{Remark}
-
+\thanks{ORCID \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. AI assistance contributed to the search, formalization, code review and exposition. This revision narrows the claims of the 14 December draft.}
+\date{20 December 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
 \begin{document}
 \begin{abstract}
-Let $C_4 := \lim_{n \to \infty} r_3(\mathbb{F}_3^n)^{1/n}$ denote the asymptotic cap-set constant (Constant~\texttt{4a} of the \texttt{teorth/optimizationproblems} leaderboard). Building directly on the recursive cap-set framework of Lu, LaVerdi, Linge, Qian, Wu, and Gu, we introduce three independent combinatorial improvements that compose multiplicatively inside Gu's Sections~2--6 construction: (i)~a new 9-row, 401-edge binary subspace flag table ($m=3$, block partition $rs = (2,2,2,2,1)$) raising the one-zero retention rate to $\eta = 42{,}728{,}205 / 134{,}217{,}728 \approx 0.318349935$; (ii)~a 132-codeword fermionic constant-weight ($r=10$, $m=10$) distance-4 pivot code raising the shift-sum area to $146{,}151/131{,}072 \approx 1.115043640$ and the all-$b \ge 120$ no-zero retention bound to $B = 5{,}031{,}427/15{,}625{,}000 = 0.322011328$; and (iii)~an asymmetric 27-step nested walk ($L_1 = 13$, $L_2 = 14$, $D = 964$, $n_7 = 134$) with compact integer scores verified over all $27^3 = 19{,}683$ atom triples. Under the cited transfer argument, combining these three components yields a four-round rational bootstrap from $z_0 = 2$ certifying $C_4 > 2.2297148816$ under the 1D union bound and $C_4 > 2.2297149008$ under an exact zero-float 2D joint-score dynamic program. To eliminate kernel recursion bottlenecks without \texttt{native\_decide}, we introduce a Kronecker-packed exact \texttt{Nat} polynomial dynamic program whose carry-free reduction verifies all four rounds in 4.2~seconds inside zero-Mathlib Lean~4.35.0, with at most \texttt{propext} for the master certificate and each of the four Palomar targets. The asymptotic transfer is an additional mathematical argument outside Lean.
+We give a finite certificate for a trial in the recursive construction of ternary cap sets. The four one-dimensional tests finish at $2.2297148816$. A separate two-dimensional calculation accepts the parameter $2.2297149008$. We prove a binomial-tail estimate for every integer block length at least $120$. We specify the missing implication from the tests to a family of caps and identify the distinct roles of Lean and the numerical verifier.
 \end{abstract}
 \maketitle
 
-\section{Introduction and Leaderboard Context}
-A subset $A \subset \mathbb{F}_3^n$ is a \emph{cap set} if it contains no three distinct elements $x, y, z$ satisfying $x + y + z = 0$. Determining the asymptotic growth rate $C_4 := \lim_{n \to \infty} r_3(\mathbb{F}_3^n)^{1/n}$ is the finite-field benchmark companion to Erd\H{o}s Problem~\#142; by Ellenberg--Gijswijt~\cite{EG2017} $C_4 \le 2.755105$, while constructive lower bounds have advanced rapidly from Edel's $2.217389$~\cite{Edel2004} through Tyrrell~\cite{Tyrrell2023} and Romera-Paredes et al.~\cite{FunSearch2024} to the recursive 7-dimensional architecture initiated by Lu~\cite{Lu2026} and sharpened by LaVerdi, Linge, Qian, Wu~\cite{Wu2026}, and Gu~\cite{Gu2026} (tracked as Constant~\texttt{4a} in \cite{TaoOpt}).
+\section{What the certificate measures}
+A cap in $\mathbb F_3^n$ has no three distinct elements summing to zero. Write $M(n)$ for the largest possible size. The construction under study draws on the work attributed in the accompanying source archive to Lu, LaVerdi, Linge, Qian, Wu and Gu~\cite{Lu2026,Wu2026,Gu2026}. The question motivating the tests is whether a trial value $z$ gives $\liminf_{n\to\infty} M(n)^{1/n}\ge z$.
 
-\begin{table}[ht]
-\centering
-\caption{Recent frontier progression for the cap-set constant $C_4$ (Constant~\texttt{4a}).}
-\label{tab:records}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Result / Baseline & Verification Mode & Lower Bound on $C_4$ & $\Delta$ vs.\ Gu~\cite{Gu2026} \\
-\midrule
-Wu v4 (\texttt{deletfsi})~\cite{Wu2026} & Lean 4 & $2.22969266\phantom{00}$ & $-1.7903 \times 10^{-5}$ \\
-Gu (\texttt{gu-4a-2026})~\cite{Gu2026} & Python + LaTeX & $2.229710563\phantom{0}$ & $0\phantom{.\times 10^{-0}}$ \\
-\textbf{This work (1D union)} & \textbf{Lean 4.35.0 (finite certificate)} & \textbf{2.2297148816} & $+4.3186 \times 10^{-6}$ \\
-\textbf{This work (2D score DP)} & \textbf{Exact zero-float stdlib Python oracle} & \textbf{2.2297149008} & $+4.3378 \times 10^{-6}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+The formal conclusion in \code{CapSet4aRecord.lean} is a conjunction of eleven finite checks. It contains no quantifier over cap sets. A growth bound still requires a construction realizing the tables, an argument controlling losses under iteration, and a passage from the finite matrix tests to caps in growing dimensions. Even a non-strict threshold bound would require further work to give a strict improvement at the same threshold. These tests provide no asymptotic formula for progression-free subsets of integer intervals in Erd\H{o}s problem~\#142.
 
-\begin{theorem}[Bounds under the construction hypotheses]\label{thm:main}
-Assume that the recursive cap-set construction of~\cite{Lu2026,Gu2026} (Sections~2--6) applies to the data in Sections~\ref{sec:flag}--\ref{sec:walk}, with the retention and walk estimates used in the bootstrap. Under this hypothesis the claimed bounds are as follows.
-\begin{enumerate}
-  \item $C_4 > 2.2297148816$ using the one-dimensional union bound. The Lean master certificate checks a conjunction of finite tests, including all four bootstrap rounds.
-  \item $C_4 > 2.2297149008$ using the two-dimensional joint-score computation in \code{scripts/verify\ub oracle.py}. This calculation is separate from the Lean proof.
-\end{enumerate}
-\end{theorem}
-
-\begin{remark}[Honest Verification Boundary]
-The verification boundary matters here~\cite{TaoOpt}. The master theorem checks the flag table, pivot code, alphabet data, atom triples and bootstrap chain. Separate Lean lemmas address the closed-walk inequality, determinant criterion and arithmetic. To use these checks for the asymptotic claim one must justify that Gu's construction~\cite{Gu2026} accepts the substituted data and that the estimates imply the required growth at arbitrarily large dimensions. Relevant conditions include block widths at most two, the constant-weight distance-four code for $b\ge120$ and the port constraints on the 27-atom walk. Readers should check those hypotheses against Sections~2--6 of the cited work. This transfer lies outside the formal certificate. The finite-field construction does not settle Erd\H{o}s Problem~\#142.
-\end{remark}
-
-\section{Improvement 1: A 9-Row Binary Subspace Flag Table (\texorpdfstring{$m=3$}{m=3})}\label{sec:flag}
-In the one-zero retention step~\cite{Wu2026,Gu2026}, binary subspace flag tables over $N = \sum_i r_i$ rows partitioned into blocks of widths $rs = (r_0, \dots, r_{k-1})$ control the fraction $\eta$ of retained coordinates. Crucially, Gu's symmetric lower- and upper-profile recovery (Sections~2.2 and~3.3--3.4 of~\cite{Gu2026}) holds verbatim whenever every block satisfies $r_i \le 2$.
+\section{Flag table and pivot masks}
+We study the one-zero retention step in the construction described by Wu and Gu~\cite{Wu2026,Gu2026}. Applying the corresponding recovery arguments to this particular flag table remains a separate obligation.
 
 Using a custom Rust iterated local search / tabu optimizer (\code{engine/flag\ub search.rs}) over the $5^4 \times 2 = 1{,}250$ subspace profiles of $rs = (2,2,2,2,1)$ with $m = 3$, we discovered a 401-edge directed flag table satisfying all bidirectional symmetry constraints:
 \begin{itemize}
   \item Every edge $(p, q)$ is a valid 1-dimensional subspace extension in a unique changing block $d \in \{0,1,2,3,4\}$ with $\dim(p) \le 3$;
   \item Every profile $p$ has out-degree $\le 2$ confined to a single changing block, and every profile $q$ has in-degree $\le 2$ confined to a single changing block;
-  \item Across all $1{,}250$ profiles with $\dim(p) \le 2$, there are zero directed 3-cycles among one-step extensions and every bidirectional arc lies inside a single block.
+  \item Among the $1{,}250$ profiles, for each with $\dim(p) \le 2$, there are zero directed 3-cycles among one-step extensions and every bidirectional arc lies inside a single block.
 \end{itemize}
 Summing the exact Gu Section~2.2 edge weights over the 401 edges yields window mass $23{,}335{,}297{,}024 / 2^{36}$, giving
 \[
@@ -74,42 +39,55 @@ Summing the exact Gu Section~2.2 edge weights over the 401 edges yields window m
        = \frac{42{,}728{,}205}{134{,}217{,}728}
        \approx 0.318349935114,
 \]
-an improvement of $+6.078556 \times 10^{-4}$ over Wu~v4 and Gu's $\eta = 10{,}661{,}655 / 33{,}554{,}432 \approx 0.317742079496$. All four conditions and the strict inequality are proved with \emph{zero axioms} (\code{[]}) in \code{CapSet4aRecord/FlagTable.lean}.
+where the integer checks of \code{FlagTable.lean} compare the numerator and denominator by cross multiplication.
 
-\section{Improvement 2: A Distance-4 Pivot Code (\texorpdfstring{$r=10, m=10$}{r=10, m=10})}\label{sec:pivot}
-In the no-zero retention step~\cite{Gu2026} (Sections~3.1--3.4), a constant-weight-$r$ binary code $\mathcal{C} \subset \binom{\{0,\dots,r+m-1\}}{r}$ with minimum Hamming distance $d_H \ge 4$ yields an asymptotic retention factor proportional to its shift-sum area $\mathrm{area}(\mathcal{C}) := \sum_{w \in \mathcal{C}} 2^{-\mathrm{sh}(w)}$, where $\mathrm{sh}(w) = \sum_{k \in w} k - \binom{r}{2}$.
-
-Formulating a distance-4 packing search for $r = 10$, $m = 10$, $\mathrm{sh}(w) \le 18$ as an integer linear program searched with HiGHS (\code{engine/pivot\ub code\ub 132.json}) gives a feasible witness of size 132, without an optimality claim, with pairwise Hamming distance $\ge 4$ across all $\binom{132}{2} = 8{,}646$ pairs and exact shift-sum area
+For the pivot step choose $132$ distinct ten-element subsets of $\{0,\ldots,19\}$ from \code{PivotCode.lean}. Their characteristic vectors have pairwise Hamming distance at least four. For each word $w$ set $s(w)=\sum_{i\in w}i-45$. The masks satisfy $0\le s(w)\le18$ and
 \[
-  \mathrm{area}(\mathcal{C}_{132}) = \frac{292{,}302}{2^{18}} = \frac{146{,}151}{131{,}072} \approx 1.115043640137,
+  A=\sum_w 2^{-s(w)}=\frac{292302}{2^{18}}=\frac{146151}{131072}.
 \]
-exceeding Wu~v3 and Gu's $72{,}785 / 65{,}536 \approx 1.110610961914$ by $+4.432678 \times 10^{-3}$. Multiplying by the exact 32-factor uniform product $\prod_{i=1}^{32}(1 - 2^{-i}) \cdot (1 - 2^{-32})$ and the monotone binomial tail $1 - 2^{-119}\sum_{j=0}^{9}\binom{120}{j}$ certifies in \code{CapSet4aRecord/PivotCode.lean} that for every block size $b \ge 120$,
+The comparison below requires feasibility and this area. It makes no optimality claim.
+
+\section{A bound uniform in block length}
+Let $U=(1-2^{-32})\prod_{i=1}^{32}(1-2^{-i})$ and $S_b=\sum_{j=0}^9\binom bj$.
+
+\begin{theorem}\label{thm:uniform}
+For every integer $b\ge120$,
 \[
-  B := \frac{5{,}031{,}427}{15{,}625{,}000} = 0.322011328
+ UA \left(1-\frac{2S_b}{2^b}\right)>\frac{5031427}{15625000}.
 \]
-is a valid strict lower bound on no-zero retention ($+1.280328 \times 10^{-3}$ above Gu's $0.320731$).
-
-\section{Improvement 3: Asymmetric 27-Step Walk and Kronecker-Packed Lean~4 DP}\label{sec:walk}
-Using Lu's 7-dimensional alphabets $|T| = 160$, $|U| = 200 = \mathbb{F}_3^7 \setminus (-T - T)$, and $|M| = 182$ with $(-M - M) \cap U = \emptyset$ (certified bit-for-bit with Gu's Section~5 hierarchical 3-coloring in \code{Alphabets7D.lean}), we optimize an asymmetric 27-step recursive walk ($L_1 = 13$ forward steps and $L_2 = 14$ reverse steps; $D = 964$, $n_7 = 134$) using a Rust score-polytope optimizer (\code{engine/walk\ub opt\ub fast.rs}). This yields compact integer score vectors
-\begin{align*}
-  F_{\mathrm{fwd}} &= (-4,-4,4,0,8,8), & F_{\mathrm{rev}} &= (0,3,1,2,0,-3), & H_0 &= (2,2,-4,3,-3,-3), \\
-  G_{\mathrm{fwd}} &= (0,3,5,-2,0,-3), & G_{\mathrm{rev}} &= (-4,-4,2,2,8,8), & H_1 &= (5,3,0,1,-2,0),
-\end{align*}
-whose synchronization property is exhaustively verified over all $27^3 = 19{,}683$ ordered atom triples in both orientations in \code{WalkSync.lean}, paired with universal algebraic proofs of \code{closed\ub walk\ub synchronization} and the $2\times 2$ Perron criterion \code{perron\ub det\ub criterion}.
-
-\subsection{Kronecker-Packed Exact \texttt{Nat} Polynomial DP for Pure-Kernel Reduction}
-Evaluating a 25-step 1D Laurent polynomial dynamic program over linked lists \code{List (Int × Nat)} inside Lean's pure kernel hits recursion-depth limits due to nested lazy merge thunks. Instead, we shift every step increment to a non-negative integer (\code{kronecker\ub shifts\ub faithful}: offsets $97$ for Loss~1 and $100$ for Loss~2) and pack an entire score polynomial $\sum_{s} c_s t^s$ into a \emph{single} GMP natural number $\sum_s c_s 2^{B s} \in \mathbb{N}$ with stride $B = 1120$ bits and exact step-weight scale $S_{\mathrm{step}} = 2^{40}$. Polynomial addition becomes a single \code{Nat.add}, score shifting becomes \code{Nat.shiftLeft}, and scalar weighting becomes \code{Nat.mul} with \emph{zero intermediate rounding}.
-
-\begin{lemma}[Carry-Free Kronecker Extraction, \code{kronecker\ub slot\ub extract}]
-If $c < 2^B$, then $(c + R \cdot 2^B) \bmod 2^B = c$ and $\lfloor (c + R \cdot 2^B) / 2^B \rfloor = R$.
-\end{lemma}
-
-Inside every bootstrap round, \code{checkWalkMatrix} explicitly certifies the global upper bound
+\end{theorem}
+\begin{proof}
+Pascal's identity gives $S_{b+1}=2S_b-\binom b9$. Thus the retained proportion increases by $\binom b9/2^b$ at the next block length. The base case follows by integer multiplication, using
 \[
-  \Bigl(\max_{\alpha \in \{0,1\}} \sum_{k=0}^{5} w_{0,k,\alpha}^{\uparrow}\Bigr) \cdot \Bigl(\sum_{k=0}^{5} w_{\mathrm{mid},k}^{\uparrow}\Bigr)^{25} < 2^{1120}
+ S_{120}=11360193976230.
 \]
-(actual maximum coefficient size is 1{,}032~bits, leaving 88~bits of carry headroom), guaranteeing exact zero-carry isolation across all 26 transitions. Consequently, all four bootstrap rounds in Table~\ref{tab:bootstrap} compile and reduce inside the pure Lean~4.35.0 kernel in \textbf{4.2~seconds}.
+The division-free implementation in \code{CapSet4aRecord/Tail.lean} uses the falling factorial $F(b,k)=b(b-1)\cdots(b-k+1)$ and
+\[
+ L(b,0)=1,\qquad L(b,k+1)=(k+1)L(b,k)+F(b,k+1).
+\]
+By induction $L(b,k)=k!\sum_{j=0}^{k}\binom bj$. The lemma \code{low\ub step} proves $L(b+1,k)+F(b,k)=2L(b,k)$ for $k\le b$. At $k=9$, the integer $9!\,2^b-2L(b,9)$ at least doubles at each step. The proof \code{pivot\ub tail\ub uniform} multiplies through by the positive denominators. The truncation in natural subtraction is inactive from $b=120$ onward by the strict base inequality and the doubling step.
+\end{proof}
 
+\section{Oriented walk and rates}
+The alphabets have $|T|=160$, $U_7=\mathbb F_3^7\setminus(-T-T)$ of size $200$ and $|M|=182$ with $(-M-M)\cap U_7=\varnothing$. The Python replay checks these sizes and exclusions. The additional coloring tests are in \code{Alphabets7D.lean}.
+
+Each atom has a byte mask $r$ and a class $k$. For a triple, discard cases where any interior bit (positions 2 through 7) has exactly two ones. The remaining $807$ ordered triples out of $27^3$ use port sums $u=\sum r_0$ and $v=\sum(1-r_1)$, with $r_i$ the bit of index $i$. Reversal replaces $(u,v)$ by $(3-v,3-u)$. The masks must agree, or $u=2$, or $v=1$. When $u=v\in\{1,2\}$, class 6 is forbidden. In case 1 the three $F$ scores sum to at most zero. In case 2 the same applies to $G$. In the forward direction the corresponding $H_0$ or $H_1$ sum is at least one.
+\[
+\begin{array}{crrr}
+ &\text{forward}&\text{reverse}&\text{head}\\
+ F&(-4,-4,4,0,8,8)&(0,3,1,2,0,-3)&(2,2,-4,3,-3,-3)\\
+ G&(0,3,5,-2,0,-3)&(-4,-4,2,2,8,8)&(5,3,0,1,-2,0)
+\end{array}
+\]
+The verifier exercises $135$ and $180$ forward score cases, then $180$ and $135$ reverse cases. It rejects a corruption of each of the six vectors.
+
+\subsection{Integer arithmetic}
+The one-dimensional test computes separate loss bounds using score offsets $97$ and $100$. It stores coefficients as digits in base $2^{1120}$. For $0\le c<2^{1120}$, the remainder and quotient of $c+2^{1120}R$ recover $c$ and $R$. At each trial the checker bounds total coefficient mass after the first step and $25$ middle steps by testing
+\[
+ \Bigl(\max_{\alpha\in\{0,1\}}\sum_{k=0}^{5}w_{0,k,\alpha}^{\uparrow}\Bigr)
+ \Bigl(\sum_{k=0}^5 w_{\mathrm{mid},k}^{\uparrow}\Bigr)^{25}<2^{1120}.
+\]
+The final positive matrix entries $a,b,c,d$ at scale $S=(2^{40})^{27}$ must satisfy $a\ge S$, $d\ge S$ or $(S-a)(S-d)<bc$. The last alternative implies $(2S-a-d)^2<(a-d)^2+4bc$ by expansion. This identity is the scope of \code{perron\ub det\ub criterion}.
 \begin{table}[ht]
 \centering
 \caption{Exact four-round rational bootstrap chain certified in \texttt{BootstrapCert.lean}.}
@@ -118,7 +96,7 @@ Inside every bootstrap round, \code{checkWalkMatrix} explicitly certifies the gl
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}clllllrr@{}}
 \toprule
-Round & Input $z$ & $(b_s,c_s)$ & $(b_v,c_v)$ & $(b_p,c_p)$ & $(b_q,c_q)$ & $(X_{\mathrm{int}}, O_{\mathrm{int}}) / 10^8$ & Certified Output $z'$ \\
+Round & Input $z$ & $(b_s,c_s)$ & $(b_v,c_v)$ & $(b_p,c_p)$ & $(b_q,c_q)$ & $(X,O)$ & Trial output $z'$ \\
 \midrule
 0 & $2$ & $(278,154)$ & $(665,148)$ & $(169,154)$ & $(202,154)$ & $(161.41729200, 192.63007799)$ & $2.2293935628$ \\
 1 & $2.2293935628$ & $(249,127)$ & $(635,126)$ & $(141,127)$ & $(181,127)$ & $(161.66417584, 192.70363878)$ & $2.2297144199$ \\
@@ -128,14 +106,8 @@ Round & Input $z$ & $(b_s,c_s)$ & $(b_v,c_v)$ & $(b_p,c_p)$ & $(b_q,c_q)$ & $(X_
 \end{tabular}
 \end{table}
 
-\section{Lean Dependencies, Oracle and Tamper Checks}\label{sec:verify}
-The 30 reports in \code{VerifyAxioms.lean} split into four groups. Ten declarations have no axiom dependencies, 14 use only \code{propext}, three use \code{propext} and \code{Quot.sound}, and three also use \code{Classical.choice}. The last three are the closed-walk synchronization theorem and the upper and lower power-rounding lemmas. The flag-table target uses no axioms. The other three targets and the master certificate use only \code{propext}. Run \code{python3 scripts/check\ub dependencies.py} after the build to compare each name and dependency set. The following historical runs have distinct scopes.
-\begin{enumerate}
-  \item \textbf{Multi-Kernel Verification:} The full \code{PalomarSolution} module passes five of six recorded checks end-to-end (\code{lean 4.35.0}, \code{leanchecker --fresh} [169s], \code{leanchecker-paranoid --fresh} [230s], \code{con-leche} [248s], and \code{nanoda\_bin} [153s, strict axiom check]); \code{con-ron --verified} independently accepts all three novel modules (\code{target\ub flag\ub table} [20.7s], \code{target\ub pivot\ub code} [3.3s], and \code{target\ub walk\ub sync\ub and\ub bootstrap} [4.7s], i.e.\ six runs for these three targets), while hitting its fixed expression-arena capacity on Lu's \code{Alphabets7D} check. The first three checks use Lean's kernel. The recorded results are in \code{kernel\ub audit\ub 6kernels.json}.
-  \item \textbf{Zero-Float Exact Stdlib Oracle:} \code{scripts/verify\ub oracle.py} parses the Lean sources directly using Python's standard library only (zero floats), re-verifying all 401 flag edges, 132 pivot codewords, 7D alphabets, all four 1D bootstrap rounds to $2.2297148816$, and the exact 2D joint-score DP certifying $C_4 > 2.2297149008$ in 0.53~seconds.
-  \item \textbf{Adversarial Tamper Suite:} \code{scripts/tamper\ub test.py} confirms 7/7 typed mutations---including $+10^{-10}$ target inflations to $2.2297148817$ (1D) and $2.2297149009$ (2D)---are cleanly rejected.
-\end{enumerate}
 
+The two-dimensional calculation uses the final pair $(X,O)$ and tracks both scores jointly. The test accepts $2.2297149008$ and rejects $2.2297149009$ for these fixed inputs. The one-dimensional final check rejects $2.2297148817$. Rejection concerns this trial and gives no upper bound on cap sizes. The repository README gives reproduction commands and distinguishes the two-dimensional Python calculation from the Lean proofs.
 \bibliographystyle{amsplain}
 \bibliography{refs}
 \end{document}

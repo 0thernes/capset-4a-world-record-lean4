@@ -5,11 +5,11 @@ import CapSet4aRecord.WalkSync
 import CapSet4aRecord.BootstrapCert
 
 /-!
-# CapSet4aRecord — Finite checks for the `4a` cap-set construction (`C_4 > 2.2297148816`)
+# Finite checks for the 4a trial at 2.2297148816
 
-The master theorem checks finite predicates and uses only `propext`.
-Three auxiliary lemmas depend on `Classical.choice`. The asymptotic
-transfer argument is outside this declaration.
+The original declaration name is retained for compatibility. Its conclusion is
+a conjunction of eleven checker results. The transfer to cap sets in growing
+dimensions lies outside this statement. See Tail.lean for the all-length estimate.
 
 Author: Alexander Stephen Donahue (ORCID 0009-0006-8168-9648)
 SPDX-License-Identifier: Apache-2.0

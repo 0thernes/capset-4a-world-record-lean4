@@ -1,7 +1,7 @@
 {
-  "title": "A New Cap Set Constant Lower Bound (C_4 > 2.2297148816) via 9-Row Flag Table, Optimal Distance-4 Pivot Code & Kronecker-Packed Lean 4.35.0 Certification",
+  "title": "Finite tests for a ternary cap-set recursion and a uniform pivot-tail bound",
   "upload_type": "software",
-  "description": "Machine-checked research artifact for Erdos Problem #142 sub-frontier: A New Cap Set Constant Lower Bound (C_4 > 2.2297148816) via 9-Row Flag Table, Optimal Distance-4 Pivot Code & Kronecker-Packed Lean 4.35.0 Certification. Erdos Problem #142 itself remains open. See README.md, CLAIMS.md, LIMITATIONS.md, and CHECKSUMS.sha256 for complete verification boundaries.",
+  "description": "Finite flag, pivot, walk and bootstrap tests for problem 4a. The Lean proof includes a uniform binomial-tail estimate for block lengths at least 120. The asymptotic construction requires separate justification.",
   "creators": [
     {
       "name": "Donahue, Alexander Stephen",
@@ -11,7 +11,6 @@
   ],
   "license": "Apache-2.0",
   "access_right": "open",
-  "version": "1.0.0",
   "keywords": [
     "Cap set problem",
     "Constant 4a",
